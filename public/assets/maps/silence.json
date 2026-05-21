@@ -1,0 +1,26 @@
+{
+  "id": "silence",
+  "name": "Тишина",
+  "modeHint": [
+    "DM",
+    "TDM",
+    "CTF",
+    "CP"
+  ],
+  "thumb": "#5e7240",
+  "sky": "#384450",
+  "fog": {
+    "type": "exp2",
+    "color": "#3d4a55",
+    "density": 0.0042
+  },
+  "ground": {
+    "texture": "grass",
+    "tint": "#3a4a28"
+  },
+  "size": 600,
+  "spawnRadius": 80,
+  "desc": "Заброшенная промышленная зона на закате. Бочки, контейнеры, заброшенные здания.",
+  "procedural": "silence",
+  "schema": "tanki-classic.map/1"
+}

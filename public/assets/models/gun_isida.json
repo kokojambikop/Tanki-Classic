@@ -1,0 +1,24 @@
+{
+  "id": "gun_isida",
+  "kind": "gun",
+  "name": "Изида М0",
+  "shortId": "isida",
+  "tier": "M0",
+  "price": 700,
+  "stats": {
+    "dmg": 18,
+    "reload": 0.1,
+    "rotSpeed": 2.5,
+    "range": 25,
+    "energyMax": 4,
+    "energyRegen": 2.2,
+    "energyDrain": 1,
+    "vampire": 0.5
+  },
+  "type": "cone",
+  "input": "hold",
+  "autofire": false,
+  "desc": "Наноботы. Электрический луч лечит союзников, крадёт ХП у врагов (50% вампиризм).",
+  "procedural": "isida",
+  "schema": "tanki-classic.gun/1"
+}

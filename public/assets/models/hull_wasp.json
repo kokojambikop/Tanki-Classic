@@ -1,0 +1,26 @@
+{
+  "id": "hull_wasp",
+  "kind": "hull",
+  "name": "Оса М0",
+  "shortId": "wasp",
+  "tier": "M0",
+  "price": 200,
+  "stats": {
+    "hp": 100,
+    "speed": 18,
+    "rot": 1.8
+  },
+  "scale": {
+    "w": 1.6,
+    "h": 0.68,
+    "l": 2.53
+  },
+  "tracks": {
+    "width": 0.24,
+    "wheelRadius": 0.14,
+    "wheelCount": 4
+  },
+  "desc": "Самый быстрый корпус. Минимальная броня. Мастер уклонений.",
+  "procedural": "wasp",
+  "schema": "tanki-classic.hull/1"
+}

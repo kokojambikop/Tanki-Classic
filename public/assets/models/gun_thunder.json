@@ -1,0 +1,21 @@
+{
+  "id": "gun_thunder",
+  "kind": "gun",
+  "name": "Гром М0",
+  "shortId": "thunder",
+  "tier": "M0",
+  "price": 1000,
+  "stats": {
+    "dmg": 60,
+    "reload": 2.8,
+    "rotSpeed": 1,
+    "range": 220,
+    "splash": 12
+  },
+  "type": "hitscan",
+  "input": "press",
+  "autofire": true,
+  "desc": "Фугасная пушка. Взрыв наносит урон в радиусе 12 единиц.",
+  "procedural": "thunder",
+  "schema": "tanki-classic.gun/1"
+}

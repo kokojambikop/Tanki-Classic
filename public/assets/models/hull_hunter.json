@@ -1,0 +1,26 @@
+{
+  "id": "hull_hunter",
+  "kind": "hull",
+  "name": "Хантер М0",
+  "shortId": "hunter",
+  "tier": "M0",
+  "price": 0,
+  "stats": {
+    "hp": 150,
+    "speed": 12,
+    "rot": 1.8
+  },
+  "scale": {
+    "w": 1.85,
+    "h": 0.8,
+    "l": 3.22
+  },
+  "tracks": {
+    "width": 0.28,
+    "wheelRadius": 0.17,
+    "wheelCount": 5
+  },
+  "desc": "Сбалансированный средний корпус. Хорош для любого оружия.",
+  "procedural": "hunter",
+  "schema": "tanki-classic.hull/1"
+}

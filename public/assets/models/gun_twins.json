@@ -1,0 +1,21 @@
+{
+  "id": "gun_twins",
+  "kind": "gun",
+  "name": "Твинс М0",
+  "shortId": "twins",
+  "tier": "M0",
+  "price": 150,
+  "stats": {
+    "dmg": 12,
+    "reload": 0.3,
+    "rotSpeed": 2,
+    "range": 140,
+    "projSpeed": 80
+  },
+  "type": "projectile",
+  "input": "hold",
+  "autofire": true,
+  "desc": "Два плазменных орудия. Снаряды летят по дуге. Идеал для ближнего боя.",
+  "procedural": "twins",
+  "schema": "tanki-classic.gun/1"
+}

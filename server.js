@@ -69,14 +69,23 @@ const WEAPON = {
     railgun: { dmg: 100, reload: 5000, type: 'hitscan',    range: 350, pierce: true, charge: 1000 },
     thunder: { dmg: 60,  reload: 2800, type: 'hitscan',    range: 220, splash: 12 },
     freeze:  { dmg: 15,  reload: 80,   type: 'cone',       range: 25,  slowDuration: 2000 },
-    isida:   { dmg: 18,  reload: 100,  type: 'cone',       range: 25,  vampire: 0.5 }
+    isida:   { dmg: 18,  reload: 100,  type: 'cone',       range: 25,  vampire: 0.5 },
+    // ── НОВЫЕ ПУШКИ ──
+    ricochet:{ dmg: 25,  reload: 700,  type: 'projectile', speed: 100, range: 180, bounce: 3 },
+    shaft:   { dmg: 80,  reload: 3500, type: 'hitscan',    range: 400, charge: 900, sniper: true }
 };
  
 const HULL = {
     wasp:   { hp: 100, speed: 18 },
     hunter: { hp: 150, speed: 12 },
-    titan:  { hp: 250, speed: 7  }
+    titan:  { hp: 250, speed: 7  },
+    // ── НОВЫЕ КОРПУСА ──
+    viking:  { hp: 130, speed: 14 },
+    dictator:{ hp: 220, speed: 9  }
 };
+
+// Список валидных карт (синхронизировано с game.js / public/assets/maps/)
+const MAPS = ['silence', 'sandbox', 'kungur', 'polygon', 'island'];
  
 // ─────────────────────────────────────────
 // ГЛОБАЛЬНОЕ СОСТОЯНИЕ
@@ -84,6 +93,19 @@ const HULL = {
 const players = {};   // socket.id → PlayerState
 const battles = {};   // battleId  → Battle
 let   nextBid = 1;
+
+// ── ДЕФОЛТНЫЕ БИТВЫ (постоянно есть в лобби) ────────────────────────────
+function createDefaultBattle(id, name, map, mode, maxP, botCount) {
+    const battle = {
+        id, name, map, mode,
+        maxPlayers: maxP, players: [], bots: {}, persistent: true
+    };
+    for (let i = 0; i < botCount; i++) {
+        const bid = `bot_${id}_${i}`;
+        battle.bots[bid] = new Bot(bid, id, map);
+    }
+    battles[id] = battle;
+}
  
 // ─────────────────────────────────────────
 // АНТИЧИТ — ПАРАМЕТРЫ
@@ -248,6 +270,23 @@ function getSpawn(map) {
         const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 50;
         return { x: Math.cos(a) * r, y: 2, z: Math.sin(a) * r };
     }
+    if (map === 'kungur') {
+        // 8 спавнов по углам и серединам сторон каньона
+        const pts = [[-160,-160],[160,160],[160,-160],[-160,160],[0,-160],[0,160],[160,0],[-160,0]];
+        const [x,z] = pts[rand(pts.length)];
+        return { x: x + (Math.random()-0.5)*8, y: 4, z: z + (Math.random()-0.5)*8 };
+    }
+    if (map === 'polygon') {
+        const pts = [[-150,-150],[150,150],[150,-150],[-150,150],[0,-150],[0,150],[150,0],[-150,0]];
+        const [x,z] = pts[rand(pts.length)];
+        return { x: x + (Math.random()-0.5)*6, y: 1, z: z + (Math.random()-0.5)*6 };
+    }
+    if (map === 'island') {
+        const pts = [[-150,-150],[150,150],[150,-150],[-150,150],[80,0],[-80,0],[0,80],[0,-80]];
+        const [x,z] = pts[rand(pts.length)];
+        return { x: x + (Math.random()-0.5)*10, y: 1, z: z + (Math.random()-0.5)*10 };
+    }
+    // silence (default)
     return Math.random() > 0.5
         ? { x: -70 + Math.random() * 30, y: 8,  z: -50 + Math.random() * 100 }
         : { x:  50 + Math.random() * 40, y: 2,  z: -50 + Math.random() * 100 };
@@ -495,7 +534,7 @@ io.on('connection', (socket) => {
     socket.on('createBattle', (data) => {
         if (!data || typeof data !== 'object') return;
         const battleId  = String(data.id || ('battle_' + nextBid++)).substring(0, 64);
-        const map       = data.map === 'silence' ? 'silence' : 'sandbox';
+        const map       = MAPS.includes(data.map) ? data.map : 'silence';
         const maxP      = clamp(parseInt(data.max || data.maxPlayers) || 10, 2, 20);
         const withBots  = data.withBots !== false;
  
@@ -747,7 +786,7 @@ function leaveBattle(socket) {
         battle.players = battle.players.filter(id => id !== socket.id);
         socket.to(p.battleId).emit('playerLeft', socket.id);
         socket.leave(p.battleId);
-        if (battle.players.length === 0) {
+        if (battle.players.length === 0 && !battle.persistent) {
             delete battles[p.battleId];
             delete botActions[p.battleId];
             console.log(`[x] Битва удалена (пустая): ${p.battleId}`);
@@ -776,6 +815,17 @@ function snapPlayer(p) {
 // СТАРТ
 // ─────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
+// ── ДЕФОЛТНЫЕ БИТВЫ — создаются ДО того как сервер начнёт принимать соединения ──
+function initDefaultBattles() {
+    createDefaultBattle('default_silence', 'Тишина — Каждый за себя',   'silence', 'dm',  10, 4);
+    createDefaultBattle('default_sandbox', 'Песочница — Тренировка',    'sandbox', 'dm',   8, 3);
+    createDefaultBattle('default_kungur',  'Кунгур — Командный бой',    'kungur',  'tdm', 12, 5);
+    createDefaultBattle('default_polygon', 'Полигон — Захват флага',    'polygon', 'ctf', 10, 4);
+    createDefaultBattle('default_island',  'Остров — Точки контроля',   'island',  'cp',  12, 5);
+    console.log(`✅  Создано дефолтных битв: ${Object.keys(battles).length}`);
+}
+initDefaultBattles();   // СИНХРОННО до старта сервера!
+
 server.listen(PORT, () => {
     console.log(`✅  Tanki Classic запущен → http://localhost:${PORT}`);
 });

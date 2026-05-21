@@ -1,0 +1,24 @@
+{
+  "id": "gun_freeze",
+  "kind": "gun",
+  "name": "Фриз М0",
+  "shortId": "freeze",
+  "tier": "M0",
+  "price": 600,
+  "stats": {
+    "dmg": 10,
+    "reload": 0.08,
+    "rotSpeed": 1.8,
+    "range": 25,
+    "energyMax": 5,
+    "energyRegen": 1.8,
+    "energyDrain": 1,
+    "slowAmount": 0.45
+  },
+  "type": "cone",
+  "input": "hold",
+  "autofire": false,
+  "desc": "Криогенная пушка-луч. Замораживает противника, снижая скорость на 60%.",
+  "procedural": "freeze",
+  "schema": "tanki-classic.gun/1"
+}
