@@ -1,0 +1,26 @@
+{
+  "id": "hull_titan",
+  "kind": "hull",
+  "name": "Титан М0",
+  "shortId": "titan",
+  "tier": "M0",
+  "price": 500,
+  "stats": {
+    "hp": 250,
+    "speed": 7,
+    "rot": 1.2
+  },
+  "scale": {
+    "w": 2.3,
+    "h": 0.98,
+    "l": 3.68
+  },
+  "tracks": {
+    "width": 0.34,
+    "wheelRadius": 0.21,
+    "wheelCount": 6
+  },
+  "desc": "Тяжёлый бронированный корпус. Живая крепость.",
+  "procedural": "titan",
+  "schema": "tanki-classic.hull/1"
+}

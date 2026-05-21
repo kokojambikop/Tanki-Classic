@@ -38,12 +38,35 @@ const DB = {
             energyMax: 4.0,
             energyRegen: 2.2,
             energyDrain: 1.0,
-            vampire: 0.5 }
+            vampire: 0.5 },
+
+        // ── НОВЫЕ ПУШКИ (загружаются из assets/models/) ──
+        ricochet: { name: 'Рикошет М0', price: 900, dmg: 25, reload: 0.7, rotSpeed: 1.7, type: 'gun', img: '', stat1: 50, v1: '25', stat2: 70, v2: '0.7с',
+            desc: 'Кинетическая пушка. Снаряд отскакивает от стен до 3 раз. Идеал для тесных пространств.',
+            title1: 'Урон', title2: 'Перезарядка',
+            inputMode: 'press', autofire: true,
+            projSpeed: 100, bounce: 3,
+            assetId: 'ricochet' },
+        shaft:    { name: 'Шафт М0',    price: 1500, dmg: 80, reload: 3.5, rotSpeed: 0.7, type: 'gun', img: '', stat1: 80, v1: '80', stat2: 25, v2: '3.5с',
+            desc: 'Снайперская винтовка. Длинный точный ствол. Зажатие — режим прицела. Высокий урон с дальней дистанции.',
+            title1: 'Урон', title2: 'Перезарядка',
+            inputMode: 'charge', chargeTime: 0.9, autofire: false, recoilForce: -2.5,
+            assetId: 'shaft' }
     },
     hulls: {
         hunter: { name: 'Хантер М0', price: 0,   hp: 150, speed: 12, rot: 1.8, type: 'hull', img: '', stat1: 50,  v1: '150 HP', stat2: 50, v2: '12 км/ч', desc: 'Сбалансированный средний корпус. Хорош для любого оружия.', model: {w:1.85, h:0.80, l:3.22, type:'hunter'}, title1: 'Броня', title2: 'Скорость' },
         wasp:   { name: 'Оса М0',    price: 200, hp: 100, speed: 18, rot: 2.5, type: 'hull', img: '', stat1: 20,  v1: '100 HP', stat2: 90, v2: '18 км/ч', desc: 'Самый быстрый корпус. Минимальная броня. Мастер уклонений.', model: {w:1.60, h:0.68, l:2.53, type:'wasp'}, title1: 'Броня', title2: 'Скорость' },
-        titan:  { name: 'Титан М0',  price: 500, hp: 250, speed: 7,  rot: 1.2, type: 'hull', img: '', stat1: 100, v1: '250 HP', stat2: 20, v2: '7 км/ч',  desc: 'Тяжёлый бронированный корпус. Живая крепость.', model: {w:2.30, h:0.98, l:3.68, type:'titan'}, title1: 'Броня', title2: 'Скорость' }
+        titan:  { name: 'Титан М0',  price: 500, hp: 250, speed: 7,  rot: 1.2, type: 'hull', img: '', stat1: 100, v1: '250 HP', stat2: 20, v2: '7 км/ч',  desc: 'Тяжёлый бронированный корпус. Живая крепость.', model: {w:2.30, h:0.98, l:3.68, type:'titan'}, title1: 'Броня', title2: 'Скорость' },
+
+        // ── НОВЫЕ КОРПУСА (загружаются из assets/models/) ──
+        viking: { name: 'Викинг М0', price: 350, hp: 130, speed: 14, rot: 2.0, type: 'hull', img: '', stat1: 45,  v1: '130 HP', stat2: 75, v2: '14 км/ч',
+            desc: 'Боевой корпус северной школы. Острый клин-нос, рунические гравировки. Баланс брони и скорости.',
+            model: {w:1.78, h:0.78, l:2.95, type:'viking'}, title1: 'Броня', title2: 'Скорость',
+            assetId: 'viking' },
+        dictator: { name: 'Диктатор М0', price: 1200, hp: 220, speed: 9, rot: 1.4, type: 'hull', img: '', stat1: 90, v1: '220 HP', stat2: 35, v2: '9 км/ч',
+            desc: 'Командирский тяжёлый корпус. Антенна-радиомаяк. Между Хантером и Титаном по балансу.',
+            model: {w:2.15, h:0.92, l:3.50, type:'dictator'}, title1: 'Броня', title2: 'Скорость',
+            assetId: 'dictator' }
     },
     paints: {
         green:  { name: 'Зелёный', price: 0,    hex: 0x4ca800, type: 'paint', img: '', stat1: 0,  v1:'0%',  stat2: 0,   v2:'0%',   desc: 'Стандартная зелёная краска.' },
@@ -151,15 +174,20 @@ window.onload = () => {
             socket.on('playerShot', d => { if(tanks[d.id] && !tanks[d.id].dead) fireVisually(tanks[d.id]); });
             socket.on('tankHit', d => {
                 if(tanks[d.id]) {
+                    const oldHp = tanks[d.id].hp;
+                    const dmgVal = oldHp - d.hp;
                     tanks[d.id].hp = d.hp;
-                    if(d.id === myId) updateHUD();
+                    if(d.id === myId) { updateHUD(); if(dmgVal > 0) screenShake(Math.min(0.9, dmgVal/60), 0.25); }
+                    if(dmgVal > 0 && tanks[d.id].mesh) {
+                        showDamageNumber(tanks[d.id].mesh.position, dmgVal, { crit: dmgVal >= 70, heal: false });
+                    }
                     if(d.hp <= 0 && !tanks[d.id].dead) { tanks[d.id].dead=true; tanks[d.id].mesh.visible=false; spawnExplosion(tanks[d.id].mesh.position); }
                 }
             });
             socket.on('tankKilled', d => {
                 if(tanks[d.dead]) { spawnExplosion(tanks[d.dead].mesh.position); tanks[d.dead].dead=true; tanks[d.dead].mesh.visible=false; tanks[d.dead].deaths++; }
                 if(tanks[d.killer]) { tanks[d.killer].kills++; tanks[d.killer].score+=15; }
-                if(d.killer===myId) { saveData.crystals+=15; saveData.xp+=15; saveProgress(); showKillMsg(tanks[d.dead]?.nickname||'?'); }
+                if(d.killer===myId) { saveData.crystals+=15; saveData.xp+=15; saveProgress(); showKillMsg(tanks[d.dead]?.nickname||'?'); showKillBanner('FRAG! +15 ◆'); }
                 if(d.dead===myId) { setTimeout(()=>respawnTank(myId),3000); }
             });
             socket.on('tankRespawn', id => respawnTank(id));
@@ -171,13 +199,35 @@ window.onload = () => {
  
     if(isOffline) {
         cachedBattles = {
-            'b_silence': { id:'b_silence', name:'Тишина — Каждый за себя', map:'silence', players:0, max:10 },
-            'b_sandbox': { id:'b_sandbox', name:'Песочница — Каждый за себя', map:'sandbox', players:0, max:8 }
+            'b_silence': { id:'b_silence', name:'Тишина — Каждый за себя',    map:'silence', mode:'dm',  players:0, max:10 },
+            'b_sandbox': { id:'b_sandbox', name:'Песочница — Каждый за себя', map:'sandbox', mode:'dm',  players:0, max: 8 },
+            'b_kungur' : { id:'b_kungur',  name:'Кунгур — Командный бой',     map:'kungur',  mode:'tdm', players:0, max:12 },
+            'b_polygon': { id:'b_polygon', name:'Полигон — Захват флага',     map:'polygon', mode:'ctf', players:0, max:10 },
+            'b_island' : { id:'b_island',  name:'Остров — Точки контроля',    map:'island',  mode:'cp',  players:0, max:12 }
         };
     }
  
     renderBattles();
-    init3D();
+    try { init3D(); } catch(e) { console.warn('[init3D]', e); }
+
+    // ── ASSET LOADER ──────────────────────────────────────────────────────
+    // Грузим JSON-описания моделей и карт в фоне (не блокируем UI)
+    const statusEl = document.getElementById('assets-status');
+    if(window.Assets && typeof window.Assets.init === 'function') {
+        window.Assets.init().then((m) => {
+            const n = (m && m.hulls ? m.hulls.length : 0) + (m && m.guns ? m.guns.length : 0) + (m && m.maps ? m.maps.length : 0);
+            if(statusEl) {
+                statusEl.innerHTML = '✓ Ассетов загружено: ' + n;
+                setTimeout(() => statusEl.classList.add('hidden'), 2200);
+            }
+            try { if(currentTab==='garage') setGarageTab(gCat, null, true); } catch(e){}
+        }).catch(e => {
+            console.warn('[Assets] init error', e);
+            if(statusEl) statusEl.innerHTML = '⚠ Ассеты недоступны';
+        });
+    } else if(statusEl) {
+        statusEl.classList.add('hidden');
+    }
 };
  
 function sendChatMessage() {
@@ -226,7 +276,9 @@ function renderBattles() {
     for(let key in cachedBattles) {
         const b = cachedBattles[key]; const div = document.createElement('div');
         div.className = `battle-row ${selectedBattle===key?'active':''}`;
-        div.innerHTML = `<div>★ ${b.name}</div><div class="battle-players">${b.players} / ${b.max}</div>`;
+        const mode = (b.mode || 'dm').toLowerCase();
+        const modeLabel = { dm:'DM', tdm:'TDM', ctf:'CTF', cp:'CP' }[mode] || 'DM';
+        div.innerHTML = `<div><span class="battle-mode ${mode}">${modeLabel}</span>★ ${b.name}</div><div class="battle-players">${b.players} / ${b.max}</div>`;
         div.onclick = () => selectBattle(key, b); list.appendChild(div);
     }
 }
@@ -284,13 +336,13 @@ function openTab(tab) {
     if(tab==='lobby') {
         document.getElementById('main-bg').style.display='block';
         document.getElementById('view-lobby').style.display='flex';
-        document.getElementById('canvas-wrap').style.visibility='hidden';
+        document.getElementById('canvas-wrap').classList.remove('show');
         document.getElementById('canvas-wrap').style.opacity='0';
         sceneType='none';
     } else if(tab==='garage') {
         document.getElementById('main-bg').style.display='none';
         document.getElementById('view-garage').style.display='flex';
-        document.getElementById('canvas-wrap').style.visibility='visible';
+        document.getElementById('canvas-wrap').classList.add('show');
         document.getElementById('canvas-wrap').style.opacity='1';
         sceneType='garage';
         camera.position.set(0,3.5,8);
@@ -299,7 +351,7 @@ function openTab(tab) {
     } else if(tab==='shop') {
         document.getElementById('main-bg').style.display='block';
         document.getElementById('view-shop').style.display='flex';
-        document.getElementById('canvas-wrap').style.visibility='hidden';
+        document.getElementById('canvas-wrap').classList.remove('show');
         document.getElementById('canvas-wrap').style.opacity='0';
         sceneType='none';
     }
@@ -393,7 +445,7 @@ function buyLootbox() {
     document.getElementById('lb-3d-ui').style.display='flex';
     document.getElementById('lb-reward-3d').style.display='none';
     document.getElementById('lb-btn-3d').style.display='none';
-    document.getElementById('canvas-wrap').style.visibility='visible';
+    document.getElementById('canvas-wrap').classList.add('show');
     document.getElementById('canvas-wrap').style.opacity='1';
     sceneType='lootbox'; lbState=0; lbTimer=0;
     lbGroup.visible=true; lbGroup.position.set(0,18,0); lbGroup.rotation.set(0,0,0);
@@ -1165,6 +1217,17 @@ function buildTankMesh(hId,gId,pId) {
             bolt.rotation.x=Math.PI/2; bolt.position.set(bx,by,-hc.l*0.449); bodyGroup.add(bolt);
         }
 
+    } else if((hc.type==='viking' || hc.type==='dictator') && window.Assets) {
+        // ── НОВЫЕ КОРПУСА ИЗ JSON-АССЕТОВ ──
+        const spec = window.Assets.getHull(hc.type);
+        if(spec) {
+            const subg = window.Assets.buildModelGroup(spec, { paint: pData.hex });
+            bodyGroup.add(subg);
+        } else {
+            // fallback: используем хантер как заглушку (если JSON ещё не догрузился)
+            const main=new THREE.Mesh(new THREE.BoxGeometry(hc.w*0.74,hc.h*0.62,hc.l*0.68),bodyMat);
+            main.position.set(0,hc.h*0.53,hc.l*0.04); bodyGroup.add(main);
+        }
     } else {
         // ── ХАНТЕР М0 — сбалансированный средний корпус ──
         // Нижнее основание-платформа
@@ -1259,9 +1322,9 @@ function buildTankMesh(hId,gId,pId) {
     }
  
     // ======= ГУСЕНИЦЫ =======
-    const trackW={wasp:0.24,hunter:0.28,titan:0.34};
-    const wRad={wasp:0.14,hunter:0.17,titan:0.21};
-    const wCount={wasp:4,hunter:5,titan:6};
+    const trackW={wasp:0.24,hunter:0.28,titan:0.34,viking:0.26,dictator:0.32};
+    const wRad={wasp:0.14,hunter:0.17,titan:0.21,viking:0.16,dictator:0.20};
+    const wCount={wasp:4,hunter:5,titan:6,viking:5,dictator:6};
     for(let side of [-1,1]) {
         const tw=trackW[hc.type];
         const tx=hc.type==='titan'?side*(hc.w/2-0.02):side*(hc.w/2+0.04);
@@ -1649,6 +1712,25 @@ function buildTankMesh(hId,gId,pId) {
         const crossBar=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.08,0.12),metalMat);
         crossBar.position.set(0,0.28,-hc.w*0.20-0.58); barrels.add(crossBar);
         muzzlePoint.position.set(0,0.28,-hc.w*0.20-1.95);
+
+    } else if((gId==='ricochet' || gId==='shaft') && window.Assets) {
+        // ── НОВЫЕ ПУШКИ ИЗ JSON-АССЕТОВ (Рикошет/Шафт) ──
+        const spec = window.Assets.getGun(gId);
+        if(spec) {
+            const subg = window.Assets.buildModelGroup(spec, { paint: pData.hex });
+            barrels.add(subg);
+            // Перенесём muzzlePoint, если в spec указан
+            if(spec.muzzleOffset) {
+                muzzlePoint.position.set(spec.muzzleOffset[0], spec.muzzleOffset[1], spec.muzzleOffset[2]);
+            } else {
+                muzzlePoint.position.set(0, 0.28, -2.0);
+            }
+        } else {
+            // fallback на Смоки-стиль если JSON не загружен
+            const fallback=new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,2.0,12),new THREE.MeshLambertMaterial({color:0x222}));
+            fallback.rotation.x=Math.PI/2; fallback.position.set(0,0.30,-1.3); barrels.add(fallback);
+            muzzlePoint.position.set(0,0.30,-2.3);
+        }
     }
  
     barrels.add(muzzlePoint);
@@ -1696,6 +1778,29 @@ function buildMap(mapType) {
                 const win2=win.clone(); win2.position.x=x+w/2+0.05; mapGroup.add(win2);
             }
         }
+    }
+ 
+    // ── НОВЫЕ КАРТЫ из JSON-ассетов (Кунгур, Полигон, Остров) ──
+    const NEW_MAPS = { kungur: 1, polygon: 1, island: 1 };
+    if(NEW_MAPS[mapType] && window.Assets) {
+        const spec = window.Assets.getMap(mapType);
+        if(spec) {
+            window.Assets.buildMapFromSpec(spec, { scene: sceneBat, mapGroup, mapObjects });
+            // Z-FIGHTING FIX — для меш-overlay (как и в существующих картах)
+            mapGroup.traverse(o => {
+                if(!o.isMesh) return;
+                [].concat(o.material).forEach(m => {
+                    if(!m) return;
+                    m.polygonOffset = true;
+                    m.polygonOffsetFactor = 1;
+                    m.polygonOffsetUnits = 2;
+                });
+            });
+            return; // карта построена из JSON — выходим
+        }
+        // Если JSON ещё не загружен (медленный fetch) — fallback на песочницу
+        console.warn('[buildMap] JSON-карта', mapType, 'недоступна, fallback → sandbox');
+        mapType = 'sandbox';
     }
  
     if(mapType==='sandbox') {
@@ -2657,7 +2762,7 @@ function joinSelectedBattle() {
     const bData=cachedBattles[selectedBattle]||{map:'sandbox',withBots:true};
     ['top-bar','main-container','main-bg'].forEach(id=>document.getElementById(id).style.display='none');
     document.getElementById('game-ui').style.display='block';
-    document.getElementById('canvas-wrap').style.visibility='visible';
+    document.getElementById('canvas-wrap').classList.add('show');
     document.getElementById('canvas-wrap').style.opacity='1';
     sceneType='battle'; camHeight=5;
     particles=[]; bullets=[]; placedMines=[]; tanks={};
@@ -2834,6 +2939,82 @@ function spawnExplosion(pos) {
     }
     // Искры
     spawnFX(pos,0xffcc00,1.8,8);
+    // Большая ударная волна на земле
+    spawnGroundShockwave(pos, 0xff7a22, 1.8);
+    // Тряска экрана если взрыв близко
+    try {
+        if(tanks && myId && tanks[myId] && tanks[myId].mesh) {
+            const d = tanks[myId].mesh.position.distanceTo(pos);
+            if(d < 35) screenShake(Math.max(0.05, (35-d)/35) * 1.4, 0.32);
+        }
+    } catch(e){}
+}
+ 
+// ── НОВЫЕ ПОЛИРОВОЧНЫЕ ХЕЛПЕРЫ ─────────────────────────────────────────
+let shakeAmp = 0;
+function screenShake(amp, duration) {
+    // Усиление накапливается, но не превышает 1.5
+    shakeAmp = Math.min(1.5, Math.max(shakeAmp, amp || 0.3));
+}
+
+function spawnGroundShockwave(pos, color, scale) {
+    // Плоское кольцо ударной волны, расширяется по земле
+    const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.6, 1.0, 28),
+        new THREE.MeshBasicMaterial({ color: color || 0xffaa44, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(pos.x, (pos.y || 0) + 0.1, pos.z);
+    sceneBat.add(ring);
+    particles.push({ mesh: ring, vel: new THREE.Vector3(0,0,0), life: 0.35, type: 'groundwave', scale: scale || 1, scene: 'bat' });
+}
+
+function showDamageNumber(worldPos, value, options) {
+    if(!camera || sceneType !== 'battle') return;
+    const v = Math.round(value);
+    if(v <= 0) return;
+    const opt = options || {};
+    // Проецируем в экранные координаты
+    const tmp = worldPos.clone();
+    tmp.y += 2.0; // над танком
+    tmp.project(camera);
+    if(tmp.z > 1 || tmp.z < -1) return; // за камерой
+    const sx = (tmp.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-tmp.y * 0.5 + 0.5) * window.innerHeight;
+    const el = document.createElement('div');
+    el.className = 'dmg-num' + (opt.crit ? ' crit' : '') + (opt.heal ? ' heal' : '');
+    el.textContent = (opt.heal ? '+' : '-') + v;
+    el.style.left = (sx + (Math.random()-0.5)*30) + 'px';
+    el.style.top  = sy + 'px';
+    document.body.appendChild(el);
+    // Удаляем через 1.2 сек (CSS-анимация уведёт его наверх)
+    setTimeout(() => { try { el.remove(); } catch(e){} }, 1200);
+}
+
+function showKillBanner(text) {
+    const el = document.createElement('div');
+    el.className = 'frag-banner';
+    el.innerHTML = text || 'УБИЙСТВО! +15 ◆';
+    document.body.appendChild(el);
+    setTimeout(() => { try { el.remove(); } catch(e){} }, 1800);
+}
+
+function spawnGarageDust() {
+    if(!sceneGar) return;
+    // Лёгкая пыль в воздухе гаража (раз в секунду)
+    const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 4, 4),
+        new THREE.MeshBasicMaterial({ color: 0xddddc8, transparent: true, opacity: 0.35 })
+    );
+    m.position.set((Math.random()-0.5)*18, Math.random()*6 + 0.5, (Math.random()-0.5)*14);
+    sceneGar.add(m);
+    particles.push({
+        mesh: m,
+        vel: new THREE.Vector3((Math.random()-0.5)*0.15, 0.18 + Math.random()*0.15, (Math.random()-0.5)*0.15),
+        life: 4 + Math.random()*3,
+        type: 'gardust',
+        scene: 'gar'
+    });
 }
  
 function spawnMuzzleFlash(pos,color=0xffaa00) {
@@ -3374,6 +3555,18 @@ function renderLoop() {
         if(!document.getElementById('garage-drag-area').style.cursor.includes('grabbing')) {
             garageTankRot+=dt*0.4;
         }
+        // Лёгкая пыль в воздухе гаража
+        if(Math.random() < dt * 3) spawnGarageDust();
+        // Обновление пылинок гаража
+        for(let i=particles.length-1;i>=0;i--) {
+            const p=particles[i]; if(p.scene!=='gar') continue;
+            p.life-=dt;
+            p.mesh.position.add(p.vel.clone().multiplyScalar(dt));
+            // Лёгкое горизонтальное колебание
+            p.mesh.position.x += Math.sin((p.life+i)*1.2) * 0.005;
+            if(p.mesh.material) p.mesh.material.opacity = Math.max(0, Math.min(0.35, p.life/4 * 0.35));
+            if(p.life<=0) { sceneGar.remove(p.mesh); particles.splice(i,1); }
+        }
         renderer.render(sceneGar,camera);
     }
     else if(sceneType==='lootbox') {
@@ -3390,10 +3583,25 @@ function renderLoop() {
             if(lbGroup.position.y<=targetY+0.05) {
                 lbGroup.position.y=targetY;
                 lbState=1; lbTimer=0;
-                // Вспышка при приземлении
-                const flash=new THREE.Mesh(new THREE.SphereGeometry(2.5,12,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.7}));
+                // БОЛЬШАЯ вспышка при приземлении
+                const flash=new THREE.Mesh(new THREE.SphereGeometry(4.5,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9}));
                 flash.position.set(0,0.3,0); sceneLootbox.add(flash);
-                particles.push({mesh:flash,vel:new THREE.Vector3(0,0,0),life:0.18,type:'lbflash',scene:'lb'});
+                particles.push({mesh:flash,vel:new THREE.Vector3(0,0,0),life:0.30,type:'lbflash',scene:'lb'});
+                // Кольцо ударной волны на земле гаража
+                const ring=new THREE.Mesh(
+                    new THREE.RingGeometry(0.5,0.9,32),
+                    new THREE.MeshBasicMaterial({color:0x88ccff,transparent:true,opacity:0.9,side:THREE.DoubleSide})
+                );
+                ring.rotation.x=-Math.PI/2; ring.position.set(0,0.32,0);
+                sceneLootbox.add(ring);
+                particles.push({mesh:ring,vel:new THREE.Vector3(0,0,0),life:0.55,type:'lbring',scene:'lb'});
+                // Пыль (8 частиц) разлетается от точки приземления
+                for(let i=0;i<10;i++) {
+                    const ang=Math.random()*Math.PI*2;
+                    const dust=new THREE.Mesh(new THREE.SphereGeometry(0.18,5,5),new THREE.MeshBasicMaterial({color:0xc8d8e8,transparent:true,opacity:0.7}));
+                    dust.position.set(0,0.3,0); sceneLootbox.add(dust);
+                    particles.push({mesh:dust,vel:new THREE.Vector3(Math.cos(ang)*4,1.5+Math.random()*2,Math.sin(ang)*4),life:0.9,type:'lbspark',scene:'lb'});
+                }
             }
         }
 
@@ -3405,6 +3613,14 @@ function renderLoop() {
             if(lbLid) {
                 const embPulse=1.0+0.15*Math.sin(lbTimer*5);
                 if(lbLid.children[3]) lbLid.children[3].scale.setScalar(embPulse); // OctahedronGeometry — 4-й child
+            }
+            // Лёгкие сполохи вокруг (раз в ~0.5с)
+            if(Math.random()<dt*2.5) {
+                const sp=new THREE.Mesh(new THREE.SphereGeometry(0.12,5,5),new THREE.MeshBasicMaterial({color:0xaaeeff,transparent:true,opacity:0.9}));
+                const a=Math.random()*Math.PI*2;
+                sp.position.set(Math.cos(a)*3,0.4+Math.random()*1.5,Math.sin(a)*3);
+                sceneLootbox.add(sp);
+                particles.push({mesh:sp,vel:new THREE.Vector3(0,2+Math.random()*2,0),life:0.7,type:'lbspark',scene:'lb'});
             }
 
             if(lbTimer>2.2) {
@@ -3499,6 +3715,12 @@ function renderLoop() {
                 p.mesh.scale.multiplyScalar(1+dt*20);
                 if(p.mesh.material) p.mesh.material.opacity=Math.max(0,p.life*4);
             }
+            if(p.type==='lbring') {
+                const t = 1 - (p.life / 0.55);
+                const s = 1 + t * 18;
+                p.mesh.scale.set(s, s, 1);
+                if(p.mesh.material) p.mesh.material.opacity = Math.max(0, (1-t) * 0.9);
+            }
             if(p.life<=0) { sceneLootbox.remove(p.mesh); particles.splice(i,1); }
         }
         renderer.render(sceneLootbox,camera);
@@ -3551,7 +3773,7 @@ function renderLoop() {
             if(keys['KeyE']) camHeight=Math.max(2,camHeight-8*dt);
  
             // Наклон корпуса при повороте
-            const tiltMax={wasp:0.14,hunter:0.08,titan:0.035};
+            const tiltMax={wasp:0.14,hunter:0.08,titan:0.035,viking:0.10,dictator:0.045};
             const tm=tiltMax[hData.model.type]||0.08;
             const targetTiltZ=turning*tm*(Math.abs(myT.speed)/maxSpeed);
             myT.tiltZ+=( targetTiltZ-myT.tiltZ)*dt*6;
@@ -3602,6 +3824,13 @@ function renderLoop() {
             camera.position.x=Math.round(camera.position.x*10000)/10000;
             camera.position.y=Math.round(camera.position.y*10000)/10000;
             camera.position.z=Math.round(camera.position.z*10000)/10000;
+            // ── ТРЯСКА ЭКРАНА (затухающая) ────────────────────────────────
+            if(shakeAmp > 0.0005) {
+                camera.position.x += (Math.random()-0.5) * shakeAmp * 0.55;
+                camera.position.y += (Math.random()-0.5) * shakeAmp * 0.35;
+                camera.position.z += (Math.random()-0.5) * shakeAmp * 0.45;
+                shakeAmp = Math.max(0, shakeAmp - dt * 3.2);
+            }
             const lookY=Math.round((myT.mesh.position.y+2.2)*10000)/10000;
             camera.lookAt(Math.round(myT.mesh.position.x*10000)/10000,lookY,Math.round(myT.mesh.position.z*10000)/10000);
  
@@ -3992,6 +4221,14 @@ function renderLoop() {
             if(p.type==='smoke') { p.mesh.scale.multiplyScalar(1+dt*0.8); if(p.mesh.material) p.mesh.material.opacity=Math.max(0,(p.life/1.4)*0.55); }
             if(p.type==='flash') { p.mesh.scale.multiplyScalar(1+dt*12); if(p.mesh.material) p.mesh.material.opacity=Math.max(0,p.life*9); }
             if(p.type==='glow') { if(p.mesh.material) p.mesh.material.opacity=Math.max(0,p.life*1.5); }
+            // Ударная волна по земле
+            if(p.type==='groundwave') {
+                const lifeMax = 0.35;
+                const t = 1 - (p.life / lifeMax);
+                const s = 1 + t * 16 * (p.scale || 1);
+                p.mesh.scale.set(s, s, 1);
+                if(p.mesh.material) p.mesh.material.opacity = Math.max(0, (1 - t) * 0.8);
+            }
             // Рельса: луч расширяется и растворяется (fade out + expand)
             if(p.type==='railbeam') {
                 const fade=Math.max(0,p.life/0.45);

@@ -1,0 +1,22 @@
+{
+  "id": "gun_smoky",
+  "kind": "gun",
+  "name": "Смоки М0",
+  "shortId": "smoky",
+  "tier": "M0",
+  "price": 0,
+  "stats": {
+    "dmg": 35,
+    "reload": 1.5,
+    "rotSpeed": 1.5,
+    "range": 250,
+    "critChance": 0.25,
+    "critMult": 2.5
+  },
+  "type": "hitscan",
+  "input": "press",
+  "autofire": true,
+  "desc": "Классическая пушка среднего калибра. Hitscan. 25% шанс крита (2.5× урон).",
+  "procedural": "smoky",
+  "schema": "tanki-classic.gun/1"
+}

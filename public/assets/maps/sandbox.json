@@ -1,0 +1,26 @@
+{
+  "id": "sandbox",
+  "name": "Песочница",
+  "modeHint": [
+    "DM",
+    "TDM",
+    "CTF",
+    "CP"
+  ],
+  "thumb": "#c4a55a",
+  "sky": "#b8cce0",
+  "fog": {
+    "type": "exp2",
+    "color": "#c0ccda",
+    "density": 0.0028
+  },
+  "ground": {
+    "texture": "sand",
+    "tint": "#c4a55a"
+  },
+  "size": 600,
+  "spawnRadius": 90,
+  "desc": "Песчаная арена. Контейнеры, ящики, нефтяные вышки. Открытое пространство для PvP.",
+  "procedural": "sandbox",
+  "schema": "tanki-classic.map/1"
+}

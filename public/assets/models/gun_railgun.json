@@ -1,0 +1,23 @@
+{
+  "id": "gun_railgun",
+  "kind": "gun",
+  "name": "Рельса М0",
+  "shortId": "railgun",
+  "tier": "M0",
+  "price": 800,
+  "stats": {
+    "dmg": 100,
+    "reload": 5,
+    "rotSpeed": 0.8,
+    "range": 350,
+    "charge": 1.1,
+    "pierce": true
+  },
+  "type": "hitscan",
+  "input": "charge",
+  "autofire": false,
+  "recoil": -3.5,
+  "desc": "Электромагнитная пушка. 1.1 сек зарядки. Пробивает насквозь.",
+  "procedural": "railgun",
+  "schema": "tanki-classic.gun/1"
+}

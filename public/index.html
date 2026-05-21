@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Танки Онлайн Classic 2012</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Roboto+Condensed:wght@400;700&display=swap');
  
@@ -25,7 +26,8 @@
             background-size: 32px 32px;
         }
  
-        #canvas-wrap { position: fixed; inset: 0; z-index: 0; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.4s; }
+        #canvas-wrap { position: fixed; inset: 0; z-index: -1; pointer-events: none; visibility: hidden; opacity: 0; display: none; transition: opacity 0.4s; }
+        #canvas-wrap.show { visibility: visible; opacity: 1; display: block; z-index: 0; }
         #mainCanvas { width: 100%; height: 100%; display: block; }
  
         /* ======= TOP BAR ======= */
@@ -180,18 +182,18 @@
  
         .battle-row {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 10px; border-bottom: 1px solid #0a100a; border-top: 1px solid #141a0a;
-            cursor: pointer; color: #8eba66; font-weight: 700; font-size: 12px;
-            background: linear-gradient(180deg,#111808,#0a1005);
-            margin-bottom: 1px; transition: 0.12s; font-family: 'Oswald',sans-serif; letter-spacing: 0.5px;
+            padding: 10px 12px; border-bottom: 1px solid #0a100a; border-top: 1px solid #2a3a14;
+            cursor: pointer; color: #c4e4a4; font-weight: 700; font-size: 13px;
+            background: linear-gradient(180deg,#1a2810,#101808);
+            margin-bottom: 2px; transition: 0.12s; font-family: 'Oswald',sans-serif; letter-spacing: 0.5px;
         }
-        .battle-row:hover { background: linear-gradient(180deg,#1a2810,#111808); color: #b4d484; }
+        .battle-row:hover { background: linear-gradient(180deg,#2a3a18,#1a2810); color: #e0ffc0; }
         .battle-row.active {
-            background: linear-gradient(90deg,#3a6020,#1e3810,#0f1c08);
-            color: #fff; border: 1px solid #5a9030;
-            box-shadow: inset 0 0 16px rgba(108,206,0,0.2), 0 0 6px rgba(108,206,0,0.1);
+            background: linear-gradient(90deg,#4a8030,#2e5018,#1a2810);
+            color: #fff; border: 1px solid #6cce00;
+            box-shadow: inset 0 0 20px rgba(108,206,0,0.3), 0 0 12px rgba(108,206,0,0.25);
         }
-        .battle-players { color: #fff; background: rgba(0,0,0,0.8); padding: 2px 8px; font-size: 11px; border: 1px solid #1a2a0a; }
+        .battle-players { color: #fff; background: rgba(0,0,0,0.9); padding: 3px 10px; font-size: 11px; border: 1px solid #2a3a14; font-weight: 700; }
  
         /* ======= ИНФО ПАНЕЛЬ ======= */
         #info-panel { width: 360px; }
@@ -378,10 +380,95 @@
             text-shadow: 0 0 8px rgba(108,206,0,0.5);
         }
         @keyframes notifFade { 0%{opacity:0;transform:translateY(-10px)} 10%{opacity:1;transform:translateY(0)} 70%{opacity:1} 100%{opacity:0} }
+
+        /* ═══════ ПОЛИРОВКА: ЦИФРЫ УРОНА ═══════ */
+        .dmg-num {
+            position: fixed; pointer-events: none; z-index: 2500;
+            font-family: 'Oswald', sans-serif; font-size: 26px; font-weight: 900;
+            color: #ff6644; text-shadow: 2px 2px 0 #000, 0 0 8px rgba(255,80,40,0.7);
+            animation: dmgFloat 1.1s forwards;
+            transform: translate(-50%, -50%);
+            letter-spacing: 1px;
+        }
+        .dmg-num.crit { color: #ffcc22; font-size: 36px; text-shadow: 2px 2px 0 #000, 0 0 14px rgba(255,200,0,0.85); }
+        .dmg-num.heal { color: #88ff66; text-shadow: 2px 2px 0 #000, 0 0 10px rgba(120,255,80,0.7); }
+        @keyframes dmgFloat {
+            0%   { transform: translate(-50%,-50%) scale(0.6); opacity: 0; }
+            15%  { transform: translate(-50%,-70%) scale(1.2); opacity: 1; }
+            70%  { transform: translate(-50%,-110%) scale(1.0); opacity: 1; }
+            100% { transform: translate(-50%,-150%) scale(0.9); opacity: 0; }
+        }
+
+        /* ═══════ ПОЛИРОВКА: FRAG-БАННЕР ═══════ */
+        .frag-banner {
+            position: fixed; left: 50%; top: 22%; transform: translateX(-50%);
+            pointer-events: none; z-index: 2800;
+            background: linear-gradient(180deg, rgba(255,180,40,0.95), rgba(200,100,0,0.92));
+            border: 2px solid #000;
+            box-shadow: 0 0 30px rgba(255,180,40,0.7), inset 0 1px 0 rgba(255,255,255,0.4);
+            color: #fff; font-family: 'Oswald', sans-serif; font-weight: 900;
+            font-size: 32px; padding: 14px 38px; letter-spacing: 3px;
+            text-shadow: 2px 2px 0 #000, 0 0 12px rgba(0,0,0,0.7);
+            animation: fragPop 1.8s forwards;
+        }
+        @keyframes fragPop {
+            0%   { transform: translateX(-50%) scale(0.5);  opacity: 0; }
+            12%  { transform: translateX(-50%) scale(1.2);  opacity: 1; }
+            25%  { transform: translateX(-50%) scale(1.0);  opacity: 1; }
+            80%  { transform: translateX(-50%) scale(1.0);  opacity: 1; }
+            100% { transform: translateX(-50%) scale(0.95); opacity: 0; }
+        }
+
+        /* ═══════ ПОЛИРОВКА МЕНЮ: рамка над активным TAB ═══════ */
+        .nav-btn { position: relative; }
+        .nav-btn.active::before {
+            content: ''; position: absolute; left: 0; right: 0; top: -1px;
+            height: 2px; background: linear-gradient(90deg, transparent, #b4ff4a, transparent);
+            box-shadow: 0 0 8px rgba(180,255,74,0.8);
+        }
+
+        /* ═══════ ПОЛИРОВКА КАРТОЧЕК ═══════ */
+        .item-card { transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease; }
+        .item-card .item-img {
+            background: radial-gradient(circle at 50% 35%, #2a2a2a 0%, #0a0a0a 70%, #050505 100%);
+            position: relative;
+        }
+        .item-card .item-img::after {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 30%, rgba(108,206,0,0.08), transparent 60%);
+            pointer-events: none;
+        }
+        .item-card.selected .item-img::after {
+            background: radial-gradient(circle at 50% 30%, rgba(142,255,0,0.22), transparent 65%);
+        }
+
+        /* ═══════ ВЫДЕЛЕНИЕ НОВЫХ КАРТ В ЛОББИ ═══════ */
+        .battle-row .battle-mode {
+            display: inline-block; margin-right: 8px;
+            background: linear-gradient(180deg,#5a9030,#2e5018);
+            color: #fff; font-size: 10px; padding: 1px 6px;
+            border: 1px solid #000; font-weight: 700; letter-spacing: 1px;
+            font-family: 'Oswald', sans-serif;
+        }
+        .battle-row .battle-mode.tdm  { background: linear-gradient(180deg,#3060a8,#102b58); }
+        .battle-row .battle-mode.ctf  { background: linear-gradient(180deg,#a83030,#581010); }
+        .battle-row .battle-mode.cp   { background: linear-gradient(180deg,#a87030,#582810); }
+        .battle-row .battle-mode.dm   { background: linear-gradient(180deg,#5a9030,#2e5018); }
+
+        /* ═══════ ИНДИКАТОР ЗАГРУЗКИ АССЕТОВ ═══════ */
+        #assets-status {
+            position: fixed; bottom: 6px; right: 8px; z-index: 5000;
+            background: rgba(0,0,0,0.65); color: #6cce00;
+            padding: 3px 8px; border: 1px solid #1e2e10;
+            font-size: 10px; font-family: 'Oswald',sans-serif; letter-spacing: 1px;
+            text-shadow: 0 0 4px rgba(108,206,0,0.6); opacity: 0.6;
+        }
+        #assets-status.hidden { display: none; }
     </style>
 </head>
 <body>
 <div id="canvas-wrap"><canvas id="mainCanvas"></canvas></div>
+<div id="assets-status">🛰 Загрузка ассетов…</div>
  
 <div id="top-bar">
     <div class="player-info">
@@ -451,6 +538,9 @@
                         <select id="cr-map">
                             <option value="silence">Тишина</option>
                             <option value="sandbox">Песочница</option>
+                            <option value="kungur">Кунгур</option>
+                            <option value="polygon">Полигон</option>
+                            <option value="island">Остров</option>
                         </select>
                     </div>
                     <div class="create-form-row"><label>Режим:</label>
@@ -581,6 +671,7 @@
  
 <script src="/socket.io/socket.io.js" onerror="window.isOffline=true;"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets-loader.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

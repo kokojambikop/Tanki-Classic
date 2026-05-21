@@ -1,0 +1,20 @@
+{
+  "name": "tanki-classic",
+  "version": "1.0.0",
+  "description": "Танки Классик 2012 - 3D браузерный шутер на стиле Танки Онлайн",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "puppeteer": "^25.0.4"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "tanki-classic.manifest/1",
+  "version": 1,
+  "generatedAt": "2026-05-21T07:25:32.315Z",
+  "hulls": [
+    {
+      "id": "hull_wasp",
+      "shortId": "wasp",
+      "name": "Оса М0",
+      "file": "models/hull_wasp.json"
+    },
+    {
+      "id": "hull_hunter",
+      "shortId": "hunter",
+      "name": "Хантер М0",
+      "file": "models/hull_hunter.json"
+    },
+    {
+      "id": "hull_titan",
+      "shortId": "titan",
+      "name": "Титан М0",
+      "file": "models/hull_titan.json"
+    },
+    {
+      "id": "hull_viking",
+      "shortId": "viking",
+      "name": "Викинг М0",
+      "file": "models/hull_viking.json"
+    },
+    {
+      "id": "hull_dictator",
+      "shortId": "dictator",
+      "name": "Диктатор М0",
+      "file": "models/hull_dictator.json"
+    }
+  ],
+  "guns": [
+    {
+      "id": "gun_smoky",
+      "shortId": "smoky",
+      "name": "Смоки М0",
+      "file": "models/gun_smoky.json"
+    },
+    {
+      "id": "gun_twins",
+      "shortId": "twins",
+      "name": "Твинс М0",
+      "file": "models/gun_twins.json"
+    },
+    {
+      "id": "gun_railgun",
+      "shortId": "railgun",
+      "name": "Рельса М0",
+      "file": "models/gun_railgun.json"
+    },
+    {
+      "id": "gun_thunder",
+      "shortId": "thunder",
+      "name": "Гром М0",
+      "file": "models/gun_thunder.json"
+    },
+    {
+      "id": "gun_freeze",
+      "shortId": "freeze",
+      "name": "Фриз М0",
+      "file": "models/gun_freeze.json"
+    },
+    {
+      "id": "gun_isida",
+      "shortId": "isida",
+      "name": "Изида М0",
+      "file": "models/gun_isida.json"
+    },
+    {
+      "id": "gun_ricochet",
+      "shortId": "ricochet",
+      "name": "Рикошет М0",
+      "file": "models/gun_ricochet.json"
+    },
+    {
+      "id": "gun_shaft",
+      "shortId": "shaft",
+      "name": "Шафт М0",
+      "file": "models/gun_shaft.json"
+    }
+  ],
+  "maps": [
+    {
+      "id": "silence",
+      "name": "Тишина",
+      "file": "maps/silence.json"
+    },
+    {
+      "id": "sandbox",
+      "name": "Песочница",
+      "file": "maps/sandbox.json"
+    },
+    {
+      "id": "kungur",
+      "name": "Кунгур",
+      "file": "maps/kungur.json"
+    },
+    {
+      "id": "polygon",
+      "name": "Полигон",
+      "file": "maps/polygon.json"
+    },
+    {
+      "id": "island",
+      "name": "Остров",
+      "file": "maps/island.json"
+    }
+  ]
+}
